@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import { listVideoPrefixes, getJsonObject } from '../services/r2.js';
-import { config } from '../config.js';
 
 export const videosRouter = Router();
 
@@ -19,7 +18,7 @@ videosRouter.get('/videos', async (_req, res) => {
           title: meta.title,
           originalFilename: meta.originalFilename,
           uploadDate: meta.uploadDate,
-          masterPlaylistUrl: `${config.r2.publicUrl}/videos/${videoId}/master.m3u8`,
+          masterPlaylistUrl: `/api/stream/videos/${videoId}/master.m3u8`,
         });
       } catch (err) {
         // Skip videos with missing/broken metadata
@@ -48,10 +47,10 @@ videosRouter.get('/videos/:id', async (req, res) => {
       title: meta.title,
       originalFilename: meta.originalFilename,
       uploadDate: meta.uploadDate,
-      masterPlaylistUrl: `${config.r2.publicUrl}/videos/${id}/master.m3u8`,
+      masterPlaylistUrl: `/api/stream/videos/${id}/master.m3u8`,
       variants: {
-        '360p': `${config.r2.publicUrl}/videos/${id}/360p/playlist.m3u8`,
-        '720p': `${config.r2.publicUrl}/videos/${id}/720p/playlist.m3u8`,
+        '360p': `/api/stream/videos/${id}/360p/playlist.m3u8`,
+        '720p': `/api/stream/videos/${id}/720p/playlist.m3u8`,
       },
     });
   } catch (err) {

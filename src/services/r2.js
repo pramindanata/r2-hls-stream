@@ -33,6 +33,22 @@ export async function checkR2Connection() {
   }
 }
 
+/**
+ * Stream an object from R2. Returns raw response with body stream,
+ * content range, and status code — suitable for piping to an HTTP response.
+ * @param {import('@aws-sdk/client-s3').GetObjectCommandInput} input
+ * @returns {Promise<{body: import('stream').Readable, statusCode: number, contentLength: number, contentRange: string}>}
+ */
+export async function streamFromR2(input) {
+  const result = await s3.send(new GetObjectCommand(input));
+  return {
+    body: result.Body,
+    statusCode: result.$metadata.httpStatusCode,
+    contentLength: result.ContentLength,
+    contentRange: result.ContentRange,
+  };
+}
+
 const MIME_TYPES = {
   '.m3u8': 'application/vnd.apple.mpegurl',
   '.ts': 'video/mp2t',

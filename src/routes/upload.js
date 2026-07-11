@@ -93,7 +93,7 @@ uploadRouter.post('/upload', upload.single('video'), async (req, res) => {
       title,
       originalFilename: req.file.originalname,
       uploadDate: metadata.uploadDate,
-      masterPlaylistUrl: `${config.r2.publicUrl}/videos/${videoId}/master.m3u8`,
+      masterPlaylistUrl: `/api/stream/videos/${videoId}/master.m3u8`,
     });
   } catch (err) {
     console.error(`[${videoId || 'unknown'}] Upload error:`, err.message);

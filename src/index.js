@@ -6,6 +6,7 @@ import { checkFfmpeg } from './services/transcoder.js';
 import { checkR2Connection } from './services/r2.js';
 import { uploadRouter } from './routes/upload.js';
 import { videosRouter } from './routes/videos.js';
+import { streamRouter } from './routes/stream.js';
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use(express.static(join(import.meta.dirname, 'public')));
 // API routes
 app.use('/api', uploadRouter);
 app.use('/api', videosRouter);
+app.use('/api', streamRouter);
 
 // Global error handler
 app.use((err, _req, res, _next) => {
