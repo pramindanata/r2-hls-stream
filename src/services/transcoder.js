@@ -48,6 +48,8 @@ export function transcodeToHLS(inputPath, outputDir, videoId) {
       '-map', '[v360out]', '-map', '[v720out]',
       '-map', '0:a:0', '-map', '0:a:0',
       '-c:v', 'libx264',
+      '-preset', 'veryfast',
+      '-threads', '4',
       '-c:a', 'aac',
       '-b:v:0', '800k', '-maxrate:v:0', '856k', '-bufsize:v:0', '1200k',
       '-b:v:1', '2800k', '-maxrate:v:1', '2996k', '-bufsize:v:1', '4200k',

@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { config } from './config.js';
 import { checkFfmpeg } from './services/transcoder.js';
+import { checkR2Connection } from './services/r2.js';
 import { uploadRouter } from './routes/upload.js';
 import { videosRouter } from './routes/videos.js';
 
@@ -39,6 +40,7 @@ app.use((err, _req, res, _next) => {
 // Startup
 try {
   await checkFfmpeg();
+  await checkR2Connection();
   app.listen(config.port, () => {
     console.log(`Server running at http://localhost:${config.port}`);
   });

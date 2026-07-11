@@ -1,6 +1,5 @@
 import { S3Client, PutObjectCommand, GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
-import { readFile } from 'node:fs/promises';
-import { glob } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { config } from '../config.js';
 
@@ -12,6 +11,27 @@ const s3 = new S3Client({
     secretAccessKey: config.r2.secretAccessKey,
   },
 });
+
+/**
+ * Verify R2 connectivity by listing the bucket with MaxKeys=1.
+ * Gives a clear error message if credentials or config are wrong.
+ */
+export async function checkR2Connection() {
+  try {
+    await s3.send(new ListObjectsV2Command({
+      Bucket: config.r2.bucketName,
+      MaxKeys: 1,
+    }));
+    console.log('R2: connected');
+  } catch (err) {
+    const details = err.name === 'AccessDenied'
+      ? 'Access denied — check your R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY'
+      : err.name === 'NoSuchBucket'
+        ? `Bucket "${config.r2.bucketName}" does not exist — check R2_BUCKET_NAME`
+        : err.message;
+    throw new Error(`R2 connection failed: ${details}`);
+  }
+}
 
 const MIME_TYPES = {
   '.m3u8': 'application/vnd.apple.mpegurl',
@@ -44,6 +64,21 @@ export async function uploadFile(key, body, contentType) {
 }
 
 /**
+ * Recursively walk a directory yielding full paths of all files.
+ */
+async function* walk(dir) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const fullPath = join(dir, entry.name);
+    if (entry.isFile()) {
+      yield fullPath;
+    } else if (entry.isDirectory()) {
+      yield* walk(fullPath);
+    }
+  }
+}
+
+/**
  * Recursively upload all files from a local directory to R2 under a prefix.
  * @param {string} localDir - Absolute path to local directory
  * @param {string} r2Prefix - Prefix (folder) in the R2 bucket
@@ -51,11 +86,11 @@ export async function uploadFile(key, body, contentType) {
  */
 export async function uploadDirectory(localDir, r2Prefix) {
   const urls = [];
-  for await (const entry of glob('**/*', { cwd: localDir })) {
-    const localPath = join(localDir, entry);
+  for await (const localPath of walk(localDir)) {
+    const relPath = relative(localDir, localPath);
     const body = await readFile(localPath);
-    const key = `${r2Prefix}/${entry}`;
-    const url = await uploadFile(key, body, getContentType(entry));
+    const key = `${r2Prefix}/${relPath}`;
+    const url = await uploadFile(key, body, getContentType(relPath));
     urls.push(url);
     console.log(`  Uploaded: ${key}`);
   }
