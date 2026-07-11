@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Stream — Upload</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Video Stream</h1>
+    </header>
+
+    <!-- Upload Section -->
+    <section class="card upload-section">
+      <h2>Upload a Video</h2>
+      <form id="upload-form">
+        <div class="form-group">
+          <label for="title">Title</label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            placeholder="Enter a title for your video"
+            required
+            maxlength="200"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="video-file" class="file-drop-zone" id="drop-zone">
+            <div class="drop-content">
+              <span class="drop-icon">🎬</span>
+              <span class="drop-text">Click to select or drop an MP4 file here</span>
+              <span class="drop-hint">Max 500MB</span>
+            </div>
+          </label>
+          <input
+            type="file"
+            id="video-file"
+            name="video"
+            accept="video/mp4,.mp4"
+            required
+          >
+          <span class="file-name" id="file-name"></span>
+        </div>
+
+        <div class="progress-container" id="progress-container" hidden>
+          <div class="progress-bar" id="progress-bar"></div>
+          <span class="progress-text" id="progress-text">0%</span>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="upload-btn">Upload Video</button>
+        </div>
+      </form>
+
+      <div class="error-message" id="upload-error" hidden></div>
+    </section>
+
+    <!-- Video List Section -->
+    <section class="video-list-section">
+      <h2>Your Videos</h2>
+      <div class="video-grid" id="video-grid">
+        <div class="empty-state" id="empty-state">
+          <p>No videos uploaded yet. Upload your first MP4 above!</p>
+        </div>
+      </div>
+      <div class="loading-spinner" id="list-loading" hidden></div>
+      <div class="error-message" id="list-error" hidden></div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Stream — Player</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="player-header">
+      <a href="/" class="back-link">← Back to videos</a>
+      <h1 class="video-title" id="player-title">Loading...</h1>
+    </header>
+
+    <section class="player-section">
+      <div class="video-wrapper" id="video-wrapper">
+        <video id="video" controls></video>
+        <div class="loading-spinner player-spinner" id="player-loading"></div>
+        <div class="error-message player-error" id="player-error" hidden></div>
+      </div>
+
+      <div class="quality-selector" id="quality-selector" hidden>
+        <span class="quality-label">Quality:</span>
+        <button class="quality-btn active" data-level="-1">Auto</button>
+        <button class="quality-btn" data-level="0">360p</button>
+        <button class="quality-btn" data-level="1">720p</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+  <script src="app.js"></script>
+</body>
+</html>
